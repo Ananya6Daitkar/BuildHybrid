@@ -23,7 +23,7 @@ Privacy and capability are in tension. Local inference is the preferred path for
 ## Links
 
 - Repository: https://github.com/Ananya6Daitkar/BuildHybrid
-- Hosted demo: add after Firebase Hosting deployment
+- Hosted demo: https://trustseive-hybrid.web.app/
 - Demo video: add public YouTube URL
 
 ## Limitations
