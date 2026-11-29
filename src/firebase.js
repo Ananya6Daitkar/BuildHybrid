@@ -16,7 +16,8 @@ export const firebaseConfig = {
   appId: env.VITE_FIREBASE_APP_ID,
 };
 
-export const firebaseConfigured = Object.values(firebaseConfig).every(Boolean);
+const hasRealValue = (value) => Boolean(value) && !String(value).startsWith("replace-me");
+export const firebaseConfigured = Object.values(firebaseConfig).every(hasRealValue);
 export const app = firebaseConfigured ? initializeApp(firebaseConfig) : null;
 export const auth = app ? getAuth(app) : null;
 export const db = app ? getFirestore(app) : null;

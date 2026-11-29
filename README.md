@@ -35,7 +35,14 @@ For on-device Web inference, use Chrome Desktop 139+ and enable the Prompt API f
 4. Configure App Check. A debug provider is supported only for local development.
 5. Copy the app configuration into `.env` using `.env.example`.
 
-The app imports and calls `getAI`, `GoogleAIBackend`, `getGenerativeModel`, `InferenceMode.PREFER_ON_DEVICE`, and `generateContent()` at runtime. The response's `inferenceSource` is shown in the result UI.
+The app imports and calls `getAI`, `GoogleAIBackend`, `getGenerativeModel`, `InferenceMode.PREFER_ON_DEVICE`, and `generateContent()` at runtime. The response's `inferenceSource` is shown in the result UI. If Firebase is not configured or the model call fails, the UI deliberately reports `LOCAL_FALLBACK` rather than pretending that a Firebase request ran.
+
+## Evidence and limitations
+
+- `ON_DEVICE` and `IN_CLOUD` are shown only when returned by Firebase AI Logic.
+- `LOCAL_TRIAGE` is the deterministic preflight used to decide whether escalation is eligible; it is not presented as Gemini Nano execution.
+- `LOCAL_FALLBACK` is a transparent demo-safe result when Firebase is missing, the browser is unsupported, or a model response cannot be parsed.
+- A real hybrid run must be recorded in a supported Chrome Desktop environment with App Check configured; the local fallback is not a substitute for that verification.
 
 ## Submission positioning
 
