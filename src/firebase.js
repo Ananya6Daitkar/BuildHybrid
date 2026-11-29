@@ -2,7 +2,7 @@ import { initializeApp } from "firebase/app";
 import { getAI, getGenerativeModel, GoogleAIBackend, InferenceMode } from "firebase/ai";
 import { ReCaptchaEnterpriseProvider, initializeAppCheck } from "firebase/app-check";
 import { getAuth, signInAnonymously } from "firebase/auth";
-import { getFirestore, collection, addDoc, getDocs, query, where, orderBy, limit, serverTimestamp } from "firebase/firestore";
+import { getFirestore, collection, addDoc, getDocs, query, where, limit, serverTimestamp } from "firebase/firestore";
 import { getRemoteConfig, fetchAndActivate, getNumber } from "firebase/remote-config";
 
 const env = import.meta.env;
@@ -32,7 +32,11 @@ export async function initializeFirebaseServices() {
   const siteKey = env.VITE_FIREBASE_APPCHECK_SITE_KEY;
   try {
     if (siteKey) {
-      if (env.VITE_FIREBASE_APPCHECK_DEBUG === "true") self.FIREBASE_APPCHECK_DEBUG_TOKEN = true;
+      if (env.VITE_FIREBASE_APPCHECK_DEBUG && env.VITE_FIREBASE_APPCHECK_DEBUG !== "false") {
+        self.FIREBASE_APPCHECK_DEBUG_TOKEN = env.VITE_FIREBASE_APPCHECK_DEBUG === "true"
+          ? "6b8c5e0e-0f1b-4ed2-9cf4-6e6d4e8f53d1"
+          : env.VITE_FIREBASE_APPCHECK_DEBUG;
+      }
       const provider = new ReCaptchaEnterpriseProvider(siteKey);
       initializeAppCheck(app, { provider, isTokenAutoRefreshEnabled: true });
       appCheckState = env.VITE_FIREBASE_APPCHECK_DEBUG === "true" ? "debug" : "enforced";
@@ -119,11 +123,13 @@ export async function loadRecentScans() {
     const scanQuery = query(
       collection(db, "scans"),
       where("uid", "==", auth.currentUser.uid),
-      orderBy("createdAt", "desc"),
-      limit(5),
+      limit(20),
     );
     const snapshot = await getDocs(scanQuery);
-    return snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
+    return snapshot.docs
+      .map((doc) => ({ id: doc.id, ...doc.data() }))
+      .sort((a, b) => (b.createdAt?.toMillis?.() ?? 0) - (a.createdAt?.toMillis?.() ?? 0))
+      .slice(0, 5);
   } catch (error) {
     console.warn("History unavailable:", error.message);
     return [];
