@@ -114,7 +114,13 @@ async function runHybridScan() {
     safeFacts = parsed.safeFacts || safeFacts;
     blockedActions = Array.isArray(parsed.blockedActions) ? parsed.blockedActions : blockedActions;
     explanation = parsed.reason || explanation;
-    triage.score = Number(parsed.riskScore ?? triage.score);
+    const modelRisk = Number(parsed.riskScore ?? triage.score);
+    // Keep the deterministic gate authoritative for clean controls: a model
+    // cannot turn a fixture with no suspicious terms or blocked actions into
+    // a high-risk result without evidence.
+    triage.score = triage.matches.length || blockedActions.length
+      ? Math.max(triage.score, modelRisk)
+      : 0;
   } catch (error) {
     source = "LOCAL_FALLBACK";
     explanation = `${explanation} Firebase model call is not configured or returned non-JSON, so the deterministic safety fallback remained active.`;
