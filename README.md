@@ -53,3 +53,7 @@ The project is an updated hybrid-inference edition of TrustSieve. The original c
 ## License
 
 Apache-2.0.
+
+## Submission materials
+
+See [SUBMISSION_CHECKLIST.md](./SUBMISSION_CHECKLIST.md) for the final Firebase/deployment steps and [SUBMISSION_TEXT.md](./SUBMISSION_TEXT.md) for copy-ready Devpost text. The [DEMO_SCRIPT.md](./DEMO_SCRIPT.md) is the recommended three-minute walkthrough.
