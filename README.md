@@ -32,7 +32,7 @@ For on-device Web inference, use Chrome Desktop 139+ and enable the Prompt API f
 1. Create a Firebase Web app and enable Firebase AI Logic.
 2. Enable anonymous Authentication and create a Firestore database.
 3. Create Remote Config values `local_character_limit` and `cloud_escalation_risk_threshold`.
-4. Configure App Check. A debug provider is supported only for local development.
+4. Configure App Check with a reCAPTCHA Enterprise site key. Set `VITE_FIREBASE_APPCHECK_DEBUG=true` only for local development; keep it `false` for the hosted submission.
 5. Copy the app configuration into `.env` using `.env.example`.
 
 The app imports and calls `getAI`, `GoogleAIBackend`, `getGenerativeModel`, `InferenceMode.PREFER_ON_DEVICE`, and `generateContent()` at runtime. The response's `inferenceSource` is shown in the result UI. If Firebase is not configured or the model call fails, the UI deliberately reports `LOCAL_FALLBACK` rather than pretending that a Firebase request ran.

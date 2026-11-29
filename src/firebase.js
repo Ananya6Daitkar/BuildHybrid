@@ -1,6 +1,6 @@
 import { initializeApp } from "firebase/app";
 import { getAI, getGenerativeModel, GoogleAIBackend, InferenceMode } from "firebase/ai";
-import { ReCaptchaEnterpriseProvider, ReCaptchaV3Provider, initializeAppCheck } from "firebase/app-check";
+import { ReCaptchaEnterpriseProvider, initializeAppCheck } from "firebase/app-check";
 import { getAuth, signInAnonymously } from "firebase/auth";
 import { getFirestore, collection, addDoc, getDocs, query, where, orderBy, limit, serverTimestamp } from "firebase/firestore";
 import { getRemoteConfig, fetchAndActivate, getNumber } from "firebase/remote-config";
@@ -33,9 +33,7 @@ export async function initializeFirebaseServices() {
   try {
     if (siteKey) {
       if (env.VITE_FIREBASE_APPCHECK_DEBUG === "true") self.FIREBASE_APPCHECK_DEBUG_TOKEN = true;
-      const provider = env.VITE_FIREBASE_APPCHECK_DEBUG === "true"
-        ? new ReCaptchaV3Provider(siteKey)
-        : new ReCaptchaEnterpriseProvider(siteKey);
+      const provider = new ReCaptchaEnterpriseProvider(siteKey);
       initializeAppCheck(app, { provider, isTokenAutoRefreshEnabled: true });
       appCheckState = env.VITE_FIREBASE_APPCHECK_DEBUG === "true" ? "debug" : "enforced";
     } else {
