@@ -12,6 +12,9 @@
 - [x] Per-user Firestore rules
 - [x] Responsive web UI and 3-minute demo script
 - [x] Production build verified with `npm run build`
+- [x] Public Firebase Hosting deployment verified at `https://trustseive-hybrid.web.app`
+- [x] Production App Check enforced with a domain-restricted reCAPTCHA Enterprise key
+- [x] Chrome Prompt API enabled and a live `on_device` result captured in supported Chrome
 
 ## Required account-level steps
 
@@ -26,7 +29,7 @@
    firebase deploy --only hosting,firestore:rules
    ```
 
-5. Open the hosted URL in supported Chrome and capture one real `ON_DEVICE` result and one real `IN_CLOUD` fallback result.
+5. Open the hosted URL in supported Chrome and capture one real `ON_DEVICE` result and one real `IN_CLOUD` fallback result. (Both were verified during setup.)
 6. Record an English demo of no more than three minutes and upload it publicly to YouTube.
 7. Create the Devpost submission, select **Web (Chrome)**, and paste the project text from `SUBMISSION_TEXT.md`.
 8. Add the hosted URL, GitHub URL, YouTube URL, screenshots, and team members, then submit before the deadline.
