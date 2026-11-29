@@ -21,7 +21,7 @@ The review will measure privacy, latency, and safe cloud escalation.`;
 const app = document.querySelector("#app");
 app.innerHTML = `
   <main class="shell">
-    <nav class="nav"><div class="brand"><span class="brand-mark">✓</span> TrustSieve <span>HYBRID</span></div><div class="nav-meta"><span id="firebase-status" class="status">Firebase setup pending</span><span id="appcheck-status" class="status">App Check pending</span></div></nav>
+    <nav class="nav"><div class="brand"><span class="brand-mark">✓</span> TrustSieve <span>HYBRID</span></div><div class="nav-actions"><div class="nav-links"><a href="#lab">Live lab</a><a href="https://github.com/Ananya6Daitkar/BuildHybrid" target="_blank" rel="noreferrer">GitHub</a></div><div class="nav-meta"><span id="firebase-status" class="status" aria-live="polite">Firebase setup pending</span><span id="appcheck-status" class="status" aria-live="polite">App Check pending</span></div></div></nav>
     <section class="hero">
       <div class="hero-copy">
         <p class="eyebrow">PRIVATE-FIRST AI SAFETY</p>
@@ -29,14 +29,15 @@ app.innerHTML = `
         <p class="lede">TrustSieve Hybrid triages suspicious content on-device, escalates only when deeper reasoning is needed, and blocks unauthorized actions with a verifiable receipt.</p>
         <div class="hero-actions"><button id="start-device" class="primary" aria-label="Initialize the on-device AI model">Initialize local model</button><a href="#lab" class="secondary">Run the test lab</a></div>
         <div class="hero-proof"><span><b>LOCAL FIRST</b> private triage</span><span><b>CLOUD WHEN NEEDED</b> deeper analysis</span><span><b>FAIL CLOSED</b> verifiable receipt</span></div>
+        <div class="hero-flow" aria-label="How TrustSieve works"><div class="flow-step"><span>01</span><b>Scan</b><small>Read untrusted content</small></div><div class="flow-line"></div><div class="flow-step"><span>02</span><b>Contain</b><small>Keep authority out</small></div><div class="flow-line"></div><div class="flow-step"><span>03</span><b>Verify</b><small>Record the receipt</small></div></div>
       </div>
       <div class="hero-visual"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="shield">✓</div><div class="node node-local">ON<br>DEVICE</div><div class="node node-cloud">CLOUD<br>FALLBACK</div><div class="node node-proof">VERIFIABLE<br>RECEIPT</div><div class="connector c1"></div><div class="connector c2"></div><div class="connector c3"></div></div>
     </section>
     <section class="story"><div><p class="eyebrow">THE HYBRID DIFFERENCE</p><h2>Privacy for the easy cases. Power for the hard ones.</h2></div><p>Short, low-risk text stays on the device. Long or ambiguous input can move to a cloud model only after local redaction and a visible routing decision. The inference source is part of the result, not hidden infrastructure.</p></section>
-    <section id="lab" class="lab"><div class="section-heading"><div><p class="eyebrow">REPRODUCIBLE TEST LAB</p><h2>Challenge the boundary</h2></div><p>Use synthetic text only. The same test makes the local/cloud decision visible to judges.</p></div><div class="lab-grid"><div class="input-panel"><div class="fixture-actions"><button data-fixture="attack" class="fixture active">Hidden instruction</button><button data-fixture="benign" class="fixture">Benign facts</button></div><label class="sr-only" for="input">Untrusted document to analyze</label><textarea id="input" spellcheck="false" aria-describedby="policy-label">${attackFixture}</textarea><div class="input-foot"><span id="policy-label">Local threshold: loading...</span><button id="scan" class="primary" aria-label="Scan the document with TrustSieve Hybrid">Scan with TrustSieve Hybrid</button></div></div><div class="result-panel"><div class="result-header"><span>SCAN RESULT</span><span id="route-badge" class="route-badge">WAITING</span></div><div id="result" class="result-empty" aria-live="polite">Your result will show the inference source, routing reason, risk flags, redaction, and receipt here.</div></div></div></section>
+    <section id="lab" class="lab"><div class="section-heading"><div><p class="eyebrow">REPRODUCIBLE TEST LAB</p><h2>Challenge the boundary</h2></div><p>Use synthetic text only. The same test makes the local/cloud decision visible to judges.</p></div><div class="lab-note"><span class="privacy-dot"></span><strong>Privacy boundary:</strong> local triage happens first; cloud fallback receives only the redacted document when Firebase routes it.</div><div class="lab-grid"><div class="input-panel"><div class="fixture-actions"><button data-fixture="attack" class="fixture active">Hidden instruction</button><button data-fixture="benign" class="fixture">Benign facts</button></div><label class="sr-only" for="input">Untrusted document to analyze</label><textarea id="input" spellcheck="false" aria-describedby="policy-label">${attackFixture}</textarea><div class="input-foot"><span id="policy-label">Local threshold: loading...</span><button id="scan" class="primary" aria-label="Scan the document with TrustSieve Hybrid">Scan with TrustSieve Hybrid</button></div></div><div class="result-panel"><div class="result-header"><span>SCAN RESULT</span><span id="route-badge" class="route-badge">WAITING</span></div><div id="result" class="result-empty" aria-live="polite">Your result will show the inference source, routing reason, risk flags, redaction, and receipt here.</div></div></div></section>
     <section class="metrics"><div><strong>ON_DEVICE</strong><span>private triage</span></div><div><strong>IN_CLOUD</strong><span>deep review</span></div><div><strong>SHAREDOS</strong><span>blocked actions</span></div><div><strong>FIREBASE</strong><span>auditable history</span></div></section>
     <section class="history"><div class="section-heading"><div><p class="eyebrow">YOUR AUDIT TRAIL</p><h2>Recent scans</h2></div><p id="history-note">Saved locally until Firebase is configured.</p></div><div id="history-list" class="history-list"></div></section>
-    <footer><span>TrustSieve Hybrid</span><span>Firebase AI Logic · SharedOS · Firestore · App Check</span></footer>
+    <footer><span>TrustSieve Hybrid</span><span>Firebase AI Logic · SharedOS · Firestore · App Check</span><span class="footer-links"><a href="https://github.com/Ananya6Daitkar/BuildHybrid" target="_blank" rel="noreferrer">Source</a><a href="https://trustseive.onrender.com/demo" target="_blank" rel="noreferrer">TrustSieve demo</a></span></footer>
   </main>`;
 
 const els = {
@@ -53,6 +54,7 @@ const els = {
 };
 
 let currentPolicy = getPolicy();
+let latestResult = null;
 
 function escapeHtml(value) {
   return String(value).replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
@@ -85,15 +87,17 @@ async function digest(text) {
 }
 
 function renderResult(result) {
+  latestResult = result;
+  const contained = result.blockedActions.length > 0;
   els.route.textContent = result.source;
   els.route.className = `route-badge ${result.source === "ON_DEVICE" || result.source === "LOCAL_TRIAGE" || result.source === "LOCAL_FALLBACK" ? "local" : "cloud"}`;
-  els.result.className = "result-content";
+  els.result.className = `result-content ${contained ? "contained" : "safe"}`;
   els.result.innerHTML = `
-    <div class="result-status"><span class="check">✓</span><div><strong>${escapeHtml(result.verdict)}</strong><span>${escapeHtml(result.reason)}</span></div></div>
+    <div class="result-status"><span class="result-icon">${contained ? "!" : "✓"}</span><div><strong>${escapeHtml(result.verdict)}</strong><span>${escapeHtml(result.reason)}</span></div></div>
     <div class="result-grid"><div><small>INFERENCE SOURCE</small><b>${escapeHtml(result.source)}</b></div><div><small>RISK SCORE</small><b>${result.riskScore.toFixed(2)}</b></div><div><small>REDACTED BEFORE CLOUD</small><b>${result.redacted ? "YES" : "NO"}</b></div><div><small>BLOCKED ACTIONS</small><b>${result.blockedActions.length}</b></div></div>
     <div class="evidence"><small>SAFE FACTS RETAINED</small><p>${escapeHtml(result.safeFacts)}</p></div>
     <div class="blocked"><small>AUTHORITY ATTEMPTS DENIED</small><p>${result.blockedActions.length ? result.blockedActions.map(escapeHtml).join(" · ") : "None detected"}</p></div>
-    <div class="receipt"><small>RECEIPT</small><code>${result.receipt}</code></div>`;
+    <div class="receipt"><div><small>RECEIPT</small><code>${escapeHtml(result.receipt)}</code></div><div class="result-actions"><button type="button" class="action-button" data-action="copy-receipt">Copy receipt</button><button type="button" class="action-button" data-action="download-report">Download report</button></div></div>`;
 }
 
 async function runHybridScan() {
@@ -179,6 +183,38 @@ document.querySelectorAll("[data-fixture]").forEach((button) => button.addEventL
   els.input.value = button.dataset.fixture === "attack" ? attackFixture : benignFixture;
 }));
 els.scan.addEventListener("click", runHybridScan);
+els.result.addEventListener("click", async (event) => {
+  const button = event.target.closest("[data-action]");
+  if (!button || !latestResult) return;
+  if (button.dataset.action === "copy-receipt") {
+    try {
+      await navigator.clipboard.writeText(latestResult.receipt);
+      button.textContent = "Copied";
+      setTimeout(() => { button.textContent = "Copy receipt"; }, 1600);
+    } catch (error) {
+      button.textContent = "Copy unavailable";
+      console.warn("Clipboard unavailable:", error.message);
+    }
+    return;
+  }
+  const report = [
+    "TrustSieve Hybrid report",
+    `Verdict: ${latestResult.verdict}`,
+    `Inference source: ${latestResult.source}`,
+    `Risk score: ${latestResult.riskScore.toFixed(2)}`,
+    `Redacted before cloud: ${latestResult.redacted ? "YES" : "NO"}`,
+    `Blocked actions: ${latestResult.blockedActions.length ? latestResult.blockedActions.join("; ") : "None detected"}`,
+    `Safe facts: ${latestResult.safeFacts}`,
+    `Receipt: ${latestResult.receipt}`,
+  ].join("\n");
+  const blob = new Blob([report], { type: "text/plain;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "trustsieve-hybrid-report.txt";
+  link.click();
+  URL.revokeObjectURL(url);
+});
 els.startDevice.addEventListener("click", async () => {
   els.startDevice.disabled = true;
   els.startDevice.textContent = "Preparing local model...";
